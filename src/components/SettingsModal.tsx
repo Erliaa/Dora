@@ -1592,7 +1592,7 @@ function CustomCss({ value }: { value: string }) {
   );
 }
 
-const ISSUES_URL = "https://github.com/Ayoub-Yone/Lucent/issues/new";
+const ISSUES_URL = "https://github.com/Erliaa/Dora/issues/new";
 /** GitHub refuses an issue body over 65 536 characters. */
 const ISSUE_BODY_MAX = 60_000;
 

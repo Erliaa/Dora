@@ -38,7 +38,7 @@
   "plugins": {
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE2RjUyMjkzQTVGQ0JCQjEKUldTeHUveWxreUwxcG9sVElUNmU3dUwvL2x0UjU2bS94Z2xKNlQxOXpYL051Y1pjZUw1blZpNXcK",
-      "endpoints": ["https://github.com/Ayoub-Yone/Lucent/releases/latest/download/latest.json"],
+      "endpoints": ["https://github.com/Erliaa/Dora/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }
   },
@@ -47,8 +47,8 @@
     "targets": ["nsis", "msi"],
     "createUpdaterArtifacts": true,
     "windows": { "nsis": { "installerHooks": "./windows/installer-hooks.nsh" } },
-    "copyright": "Copyright (c) 2026 Ayoub-Yone. MIT License.",
-    "homepage": "https://github.com/Ayoub-Yone/Lucent",
+    "copyright": "Copyright (c) 2026 Ayoub-Yone, Elia. MIT License.",
+    "homepage": "https://github.com/Erliaa/Dora",
     "icon": [
       "icons/32x32.png",
       "icons/128x128.png",
