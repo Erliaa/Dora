@@ -757,7 +757,7 @@ pub fn drag_icon_path() -> Result<String, String> {
 }
 
 /// Dock badges: apps using the microphone and the camera right now (exe paths / package family names, lower case).
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, serde::Serialize)]
 pub struct CapabilityUse {
     pub mic: Vec<String>,
     pub cam: Vec<String>,
