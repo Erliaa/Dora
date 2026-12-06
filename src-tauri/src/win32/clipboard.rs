@@ -668,3 +668,25 @@ mod tests {
         assert_eq!(preview(&long).chars().count(), PREVIEW_CHARS);
     }
 }
+
+/// Files on the clipboard (copied in Explorer with Ctrl+C), as full paths; empty when there are none.
+pub fn read_files() -> Result<Vec<String>, String> {
+    use windows::Win32::UI::Shell::{DragQueryFileW, HDROP};
+    const CF_HDROP: u32 = 15;
+    if unsafe { IsClipboardFormatAvailable(CF_HDROP) }.is_err() {
+        return Ok(Vec::new());
+    }
+    let owner = HWND(LISTENER.load(Ordering::SeqCst) as *mut core::ffi::c_void);
+    let _guard = open_clipboard(owner)?;
+    let handle = unsafe { GetClipboardData(CF_HDROP) }.map_err(|e| e.to_string())?;
+    let drop = HDROP(handle.0);
+    let count = unsafe { DragQueryFileW(drop, u32::MAX, None) };
+    let mut out = Vec::with_capacity(count as usize);
+    for i in 0..count {
+        let len = unsafe { DragQueryFileW(drop, i, None) } as usize;
+        let mut buf = vec![0u16; len + 1];
+        let got = unsafe { DragQueryFileW(drop, i, Some(&mut buf)) } as usize;
+        out.push(String::from_utf16_lossy(&buf[..got]));
+    }
+    Ok(out)
+}

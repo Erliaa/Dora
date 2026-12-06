@@ -12,6 +12,7 @@ import { errorMessage, ipc } from "../lib/ipc";
 import type { Desktops, ShelfItem, WidgetProps } from "../types/dora";
 import { startDrag } from "@crabnebula/tauri-plugin-drag";
 import { playSound } from "../lib/sounds";
+import { useStartI18n } from "../i18n/start";
 
 const SAMPLE_DESKTOPS: Desktops = { names: ["", "Dev", ""], current: 1 };
 const MAX_DOTS = 9;
@@ -137,6 +138,12 @@ export function ShelfWidget({ span, preview }: WidgetProps) {
   const [items, setItems] = useState<ShelfItem[]>(preview ? SAMPLE_SHELF : []);
   const [dropping, setDropping] = useState(false);
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);
+  const st = useStartI18n();
+  // Dora run as administrator: Windows refuses files dragged from Explorer (the « no » cursor). Say so.
+  const [elevated, setElevated] = useState(false);
+  useEffect(() => {
+    if (open) void ipc.isElevated().then(setElevated).catch(() => undefined);
+  }, [open]);
 
   useEffect(() => {
     if (!preview) void ipc.shelfList().then(setItems).catch(() => undefined);
@@ -173,10 +180,11 @@ export function ShelfWidget({ span, preview }: WidgetProps) {
     return () => void off.then((f) => f());
   }, [preview]);
 
-  const run = (call: Promise<ShelfItem[] | void>, done?: string) =>
+  const run = (call: Promise<ShelfItem[] | void>, done?: string, added?: boolean) =>
     call
       .then((list) => {
         if (Array.isArray(list)) setItems(list);
+        if (added) playSound("drop");
         setNote(done ? { text: done, error: false } : null);
       })
       .catch((e) => setNote({ text: errorMessage(e), error: true }));
@@ -217,6 +225,14 @@ export function ShelfWidget({ span, preview }: WidgetProps) {
       <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={340} testId="shelf-flyout" keepOnBlur>
         <div className="mb-1 flex items-center gap-2">
           <span className="flex-1 font-semibold">{t("widget.shelf.name")}</span>
+          <button
+            className="lb-icon-btn lb-focus h-7 px-2 text-[11px] font-semibold"
+            style={{ borderRadius: 8 }}
+            title={st("shelfPasteHint")}
+            onClick={() => run(ipc.shelfPaste(), undefined, true)}
+          >
+            {st("shelfPaste")}
+          </button>
           {items.length > 0 && (
             <>
               <button className="lb-icon-btn lb-focus h-7 px-2 text-[11px] font-semibold" style={{ borderRadius: 8 }} onClick={() => run(ipc.shelfCopy(null), t("shelf.copied"))}>
@@ -233,8 +249,9 @@ export function ShelfWidget({ span, preview }: WidgetProps) {
             {note.text}
           </div>
         )}
+        {elevated && <div className="mb-1.5 rounded-lg px-2 py-1.5 text-[11.5px] leading-snug" style={{ background: "rgb(255 138 61 / 0.12)", color: "var(--lb-brace)" }}>{st("shelfElevated")}</div>}
         {items.length === 0 ? (
-          <div className="px-1.5 py-6 text-center text-[12px] lb-muted">{t("shelf.empty")}</div>
+          <div className="px-1.5 py-6 text-center text-[12px] lb-muted">{t("shelf.empty")} {st("shelfOrPaste")}</div>
         ) : (
           <div className="lb-thin-scroll -mx-1 max-h-[320px] overflow-y-auto px-1" role="list">
             {items.map((item) => {

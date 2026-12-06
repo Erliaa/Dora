@@ -756,6 +756,34 @@ pub fn drag_icon_path() -> Result<String, String> {
     Ok(path.to_string_lossy().into_owned())
 }
 
+/// Dock badges: apps using the microphone and the camera right now (exe paths / package family names, lower case).
+#[derive(Debug, Clone, Serialize)]
+pub struct CapabilityUse {
+    pub mic: Vec<String>,
+    pub cam: Vec<String>,
+}
+
+#[tauri::command]
+pub async fn capability_in_use() -> Result<CapabilityUse, String> {
+    blocking(|| Ok(CapabilityUse { mic: crate::win32::microphone::using("microphone"), cam: crate::win32::microphone::using("webcam") })).await
+}
+
+/// Files copied in Explorer (Ctrl+C): the shelf's « Incolla ».
+#[tauri::command]
+pub fn shelf_paste(state: State<'_, AppState>) -> Result<Vec<ShelfItem>, String> {
+    let files = clipboard::read_files()?;
+    if files.is_empty() {
+        return Err("no files on the clipboard".into());
+    }
+    shelf_add(state, files)
+}
+
+/// True when Dora runs as administrator: Windows then blocks files dragged from Explorer (UIPI).
+#[tauri::command]
+pub fn is_elevated() -> bool {
+    crate::win32::os::is_elevated()
+}
+
 /// The release already downloaded and waiting for « Aggiorna e riavvia », if any.
 #[tauri::command]
 pub fn pending_update() -> Option<crate::updater::ReadyUpdate> {

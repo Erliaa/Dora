@@ -114,6 +114,9 @@ export const ipc = {
   pendingUpdate: () => invoke<{ version: string; notes: string | null } | null>("pending_update"),
   installUpdate: () => invoke<void>("install_update"),
   dragIconPath: () => invoke<string>("drag_icon_path"),
+  capabilityInUse: () => invoke<{ mic: string[]; cam: string[] }>("capability_in_use"),
+  shelfPaste: () => invoke<ShelfItem[]>("shelf_paste"),
+  isElevated: () => invoke<boolean>("is_elevated"),
   launchApp: (path: string) => invoke<void>("launch_app", { path }),
   /** « Nouvelle fenêtre »: starts the app again (a browser with its new-window switch), never focuses the open one. */
   launchNewWindow: (path: string) => invoke<void>("launch_new_window", { path }),

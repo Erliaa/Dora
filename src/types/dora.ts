@@ -175,6 +175,8 @@ export interface Settings {
   appIconStyle?: "filled" | "outline" | "original";
   /** Settings › Suoni: short tones for important notifications, and their volume (0..1). */
   soundsEnabled?: boolean;
+  /** Pinned apps stay in the dock while closed (off: only open apps). */
+  dockShowPinned?: boolean;
   soundVolume?: number;
   /** Dock corner radius in px; cards stay concentric (radius − padding). */
   dockRadius: number;

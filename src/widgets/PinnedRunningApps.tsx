@@ -19,6 +19,7 @@ import { getHub, useHub } from "../engine/DataHub";
 import { useI18n } from "../i18n";
 import { canElevate, errorMessage, ipc, isExtraDock, subscribe } from "../lib/ipc";
 import { DoraGlyph, doraGlyphFor } from "../lib/doraIcons";
+import { useCapabilityUse } from "../lib/capabilityUse";
 import { patchSettings, usePreview, useSettings } from "../lib/hooks";
 import { exeKey, moveId, orderApps, stepVolume } from "../lib/dockApps";
 import { pushDragCapture } from "../lib/hitRegions";
@@ -137,6 +138,7 @@ function AppButton(props: {
   const icon = useIcon(app.iconKey);
   const iconStyle = useHub((s) => s.settings?.appIconStyle ?? "filled");
   const glyph = iconStyle === "original" ? null : doraGlyphFor(app.name, app.exePath ?? app.iconKey);
+  const inUse = useCapabilityUse(app);
   const [menu, setMenu] = useState(false);
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const [recent, setRecent] = useState<RecentItem[]>([]);
@@ -352,6 +354,16 @@ function AppButton(props: {
             <AppWindowIcon style={{ width: "var(--lb-icon)", height: "var(--lb-icon)" }} className={`lb-muted ${imgClass}`} />
           )}
         </span>
+        {inUse && (
+          // « In uso » badge: green for the microphone, brace for the camera. Always shown, for privacy.
+          <span
+            data-testid="app-in-use"
+            role="img"
+            aria-label={inUse === "cam" ? "camera" : "microphone"}
+            className="pointer-events-none absolute end-[3px] bottom-[5px] h-[9px] w-[9px] rounded-full"
+            style={{ background: inUse === "cam" ? "var(--lb-brace)" : "var(--lb-green)", boxShadow: "0 0 0 2px rgb(11 13 20 / 0.9)" }}
+          />
+        )}
         <span
           className="absolute bottom-[2px] left-1/2 h-[3px] -translate-x-1/2 rounded-full"
           style={{
@@ -625,7 +637,9 @@ export function PinnedRunningApps({ preview: previewProp }: WidgetProps) {
         .listApps()
         .then((list) => {
           if (!alive) return;
-          const next = preview ? list.slice(0, 5) : list;
+          // Settings › « App fissate nel dock » off: only the apps that are open.
+          const shown = getHub().settings?.dockShowPinned ? list : list.filter((a) => a.windows.length > 0);
+          const next = preview ? list.slice(0, 5) : shown;
           // Same apps, windows and titles: no re-render of every icon (and icon-rect pass) every 1.5 s.
           const key = JSON.stringify(next);
           if (key === shownKey.current) return;

@@ -182,3 +182,48 @@ mod tests {
         assert!(!capturing(Some(0), Some(0)));
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Dock badges: which apps use the microphone or the camera right now
+// ---------------------------------------------------------------------------------------------
+
+/// Apps using `capability` ("microphone" | "webcam") right now, as the dock matches them: a desktop app by its
+/// lower-cased exe path, a Store app by its lower-cased package family name.
+pub fn using(capability: &str) -> Vec<String> {
+    let base = format!("Software\\Microsoft\\Windows\\CurrentVersion\\CapabilityAccessManager\\ConsentStore\\{capability}");
+    let mut out = Vec::new();
+    scan_keys(&base, true, &mut out);
+    scan_keys(&format!("{base}\\NonPackaged"), false, &mut out);
+    out
+}
+
+fn scan_keys(path: &str, packaged: bool, out: &mut Vec<String>) {
+    let wpath = wide(path);
+    let mut key = HKEY::default();
+    if unsafe { RegOpenKeyExW(HKEY_CURRENT_USER, PCWSTR(wpath.as_ptr()), None, KEY_READ, &mut key) }.is_err() {
+        return;
+    }
+    let mut index = 0u32;
+    loop {
+        let mut name = [0u16; 512];
+        let mut len = name.len() as u32;
+        if unsafe { RegEnumKeyExW(key, index, Some(PWSTR(name.as_mut_ptr())), &mut len, None, None, None, None) }.is_err() {
+            break;
+        }
+        index += 1;
+        let sub = &name[..=len as usize];
+        let label = from_wide(&name[..len as usize]);
+        if packaged && label == "NonPackaged" {
+            continue;
+        }
+        if capturing(qword(key, sub, "LastUsedTimeStart"), qword(key, sub, "LastUsedTimeStop")) {
+            let id = if packaged { label.to_lowercase() } else { label.replace('#', "\\").to_lowercase() };
+            if !out.contains(&id) {
+                out.push(id);
+            }
+        }
+    }
+    unsafe {
+        let _ = RegCloseKey(key);
+    }
+}

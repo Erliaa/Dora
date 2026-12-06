@@ -285,6 +285,8 @@ pub struct Settings {
     pub app_icon_style: String,
     /// Settings › Suoni: Dora's short tones for important notifications (calendar, AI limits, shelf, updates).
     pub sounds_enabled: bool,
+    /// Pinned apps that are not open stay in the dock. Off (default): the dock lists only open apps.
+    pub dock_show_pinned: bool,
     /// Their volume, 0 .. 1.
     pub sound_volume: f64,
     /// Dock corner radius in px (cards follow concentrically).
@@ -358,6 +360,7 @@ impl Default for Settings {
             start_pins: Vec::new(),
             app_icon_style: "filled".into(),
             sounds_enabled: true,
+            dock_show_pinned: false,
             sound_volume: 0.6,
             dock_radius: 22.0,
             glass_refraction: 1.0,

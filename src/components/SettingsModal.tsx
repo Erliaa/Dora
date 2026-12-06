@@ -601,6 +601,13 @@ function GeneralTab({ s }: { s: Settings }) {
           />
           <p className="m-0 text-[11px] lb-muted">{st("iconStyleHint")}</p>
         </div>
+        <div data-setting={st("showPinned")} className="mt-2 flex flex-col gap-1.5 border-0 border-t border-solid pt-2.5" style={{ borderColor: "var(--g-hair)" }}>
+          <span className="flex items-center justify-between gap-3">
+            <span className="text-[12.5px]">{st("showPinned")}</span>
+            <Toggle label={st("showPinned")} checked={s.dockShowPinned ?? false} onChange={(v) => update((x) => ({ ...x, dockShowPinned: v }))} />
+          </span>
+          <p className="m-0 text-[11px] lb-muted">{st("showPinnedHint")}</p>
+        </div>
         <div data-setting={st("sounds")} className="mt-2 flex flex-col gap-1.5 border-0 border-t border-solid pt-2.5" style={{ borderColor: "var(--g-hair)" }}>
           <span className="flex items-center justify-between gap-3">
             <span className="text-[12.5px]">{st("sounds")}</span>
