@@ -544,6 +544,20 @@ pub fn list_apps() -> Vec<AppEntry> {
 
     let mut used = vec![false; raw.len()];
     let mut out = Vec::new();
+    // Display name of each window's app, worked out only when a pin needs it (see the fallback below).
+    let mut names: Vec<Option<String>> = vec![None; raw.len()];
+    let mut name_of = |i: usize| -> String {
+        names[i]
+            .get_or_insert_with(|| {
+                let w = &raw[i];
+                match &w.app_id {
+                    Some(id) => start_name(id).unwrap_or_else(|| w.title.clone()),
+                    None if w.exe.is_empty() => w.title.clone(),
+                    None => display_name(&w.exe, &w.title),
+                }
+            })
+            .clone()
+    };
 
     for pin in pins() {
         let pin_aumid = pin.target.strip_prefix(super::app_search::APPS_FOLDER_PREFIX);
@@ -552,6 +566,17 @@ pub fn list_apps() -> Vec<AppEntry> {
             if !used[i] && pin_claims(pin.exe.as_deref(), pin_aumid, w) {
                 used[i] = true;
                 windows.push(to_window(w));
+            }
+        }
+        // Nothing matched by executable or AUMID: a Store app pinned as a .lnk (no exe behind it), or a launcher
+        // shortcut (Squirrel's Update.exe --processStart Discord.exe, a versioned app-x.y folder). Without this the
+        // opened app showed up a second time next to its pin. Same app name = same app.
+        if windows.is_empty() && !pin.name.trim().is_empty() {
+            for i in 0..raw.len() {
+                if !used[i] && name_of(i).trim().eq_ignore_ascii_case(pin.name.trim()) {
+                    used[i] = true;
+                    windows.push(to_window(&raw[i]));
+                }
             }
         }
         let is_active = windows.iter().any(|w| w.is_active);
@@ -618,8 +643,25 @@ fn pin_claims(pin_exe: Option<&str>, pin_aumid: Option<&str>, w: &RawWindow) -> 
     let aumid_is = |id: Option<&str>| matches!((pin_aumid, id), (Some(a), Some(b)) if a.eq_ignore_ascii_case(b));
     match w.app_id.as_deref() {
         Some(id) => aumid_is(Some(id)),
-        None => pin_exe.is_some_and(|e| e.eq_ignore_ascii_case(&w.exe)) || aumid_is(w.aumid.as_deref()),
+        None => pin_exe.is_some_and(|e| same_exe(e, &w.exe)) || aumid_is(w.aumid.as_deref()),
     }
+}
+
+/// Same executable: the same path, or the same file name in the same app folder once version folders are left out
+/// (`…\Discord\app-1.0.9187\Discord.exe` after an update still matches the pin made at `app-1.0.9186`).
+fn same_exe(pin: &str, window: &str) -> bool {
+    if pin.eq_ignore_ascii_case(window) {
+        return true;
+    }
+    let parts = |p: &str| -> Vec<String> {
+        p.to_ascii_lowercase()
+            .split(['\\', '/'])
+            .filter(|s| !s.is_empty() && !(s.starts_with("app-") && s[4..].chars().all(|c| c.is_ascii_digit() || c == '.')))
+            .map(String::from)
+            .collect()
+    };
+    let (a, b) = (parts(pin), parts(window));
+    a.len() >= 2 && a == b
 }
 
 // ---------------------------------------------------------------------------------------------

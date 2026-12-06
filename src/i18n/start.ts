@@ -6,6 +6,9 @@ import type { Lang } from "./translations";
 const en = {
   placeholder: "Search apps, files and settings, or type a command",
   pinned: "Pinned",
+  updateReady: "Dora {version} is ready",
+  updateInstall: "Update and restart",
+  updateDownloading: "Downloading {version}…",
   iconStyle: "App icons",
   iconFilled: "Dora, filled",
   iconOutline: "Dora, outline",
@@ -86,6 +89,9 @@ type Dict = Record<Key, string>;
 const fr: Dict = {
   placeholder: "Rechercher des apps, des fichiers, des paramètres, ou taper une commande",
   pinned: "Épinglé",
+  updateReady: "Dora {version} est prête",
+  updateInstall: "Mettre à jour et redémarrer",
+  updateDownloading: "Téléchargement de {version}…",
   iconStyle: "Icônes des apps",
   iconFilled: "Dora, pleines",
   iconOutline: "Dora, contour",
@@ -163,6 +169,9 @@ const fr: Dict = {
 const it: Dict = {
   placeholder: "Cerca app, file e impostazioni, o scrivi un comando",
   pinned: "Fissate",
+  updateReady: "Dora {version} è pronta",
+  updateInstall: "Aggiorna e riavvia",
+  updateDownloading: "Scarico la {version}…",
   iconStyle: "Icone delle app",
   iconFilled: "Dora, piene",
   iconOutline: "Dora, solo contorno",

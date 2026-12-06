@@ -7,6 +7,7 @@
 import {
   ArrowLeft,
   ArrowRightLeft,
+  Camera,
   Bluetooth,
   Calculator,
   ChevronRight,
@@ -299,6 +300,7 @@ export function StartMain(props: StartMainProps) {
           bluetooth: { label: t("sysmenu.bluetooth"), icon: Bluetooth, on: radios.state("bluetooth"), flip: () => void radios.toggle("bluetooth") },
           dnd: { label: t("sysmenu.dnd"), icon: Moon, on: settings?.doNotDisturb ?? false, flip: () => void patchSettings((x) => ({ ...x, doNotDisturb: !x.doNotDisturb })) },
           clear: { label: t("sysmenu.clear"), icon: PanelsTopLeft, on: settings?.clearMode ?? false, flip: () => void patchSettings((x) => ({ ...x, clearMode: !x.clearMode })) },
+          capture: { label: t("sysmenu.captureVisible"), icon: Camera, on: settings?.captureVisible ?? false, flip: () => void patchSettings((x) => ({ ...x, captureVisible: !x.captureVisible })) },
           ambiance: { label: t("sysmenu.ambiance"), icon: Music2, on: settings?.musicAmbiance ?? false, flip: () => void patchSettings((x) => ({ ...x, musicAmbiance: !x.musicAmbiance })) },
         };
         const m = meta[c.key];

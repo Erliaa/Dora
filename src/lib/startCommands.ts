@@ -8,7 +8,7 @@ export type StartCommand =
   | { kind: "shutdownCancel" }
   | { kind: "power"; action: "lock" | "sleep" | "restart" | "shutdown" }
   | { kind: "media"; action: "pause" | "play" | "next" | "previous" }
-  | { kind: "toggle"; key: "wifi" | "bluetooth" | "dnd" | "clear" | "ambiance" };
+  | { kind: "toggle"; key: "wifi" | "bluetooth" | "dnd" | "clear" | "ambiance" | "capture" };
 
 /** Folded for matching: lower case, no accents, single spaces. */
 export function foldText(s: string): string {
@@ -139,6 +139,7 @@ export function parseCommands(query: string): StartCommand[] {
   if (/^(bluetooth|bt)$/.test(q)) out.push({ kind: "toggle", key: "bluetooth" });
   if (/^(non disturbare|do not disturb|dnd|ne pas deranger|focus)$/.test(q)) out.push({ kind: "toggle", key: "dnd" });
   if (/^(modalita chiara|clear mode|mode clear|clear)$/.test(q)) out.push({ kind: "toggle", key: "clear" });
+  if (/^(catture|screenshot|screen|cattura schermo|captures?|visibile nelle catture)$/.test(q)) out.push({ kind: "toggle", key: "capture" });
   if (/^(ambiance|ambiente musicale|music ambiance|ambiance musique)$/.test(q)) out.push({ kind: "toggle", key: "ambiance" });
   return out;
 }

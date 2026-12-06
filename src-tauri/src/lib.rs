@@ -250,6 +250,8 @@ pub fn run() {
             commands::set_win_key_search,
             commands::winkey_ack,
             commands::check_for_update,
+            commands::pending_update,
+            commands::install_update,
             commands::keyboard_layouts,
             commands::set_keyboard_layout,
             commands::get_providers,

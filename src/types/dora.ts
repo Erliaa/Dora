@@ -725,6 +725,8 @@ export interface Todo {
 export type ToastAction =
   | { kind: "open"; target: string }
   | { kind: "window"; label: "settings" | "picker" }
+  /** « Aggiorna e riavvia »: installs the downloaded Dora release. */
+  | { kind: "update" }
   | { kind: "dismiss" };
 
 export interface ToastSpec {

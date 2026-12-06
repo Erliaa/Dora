@@ -118,6 +118,8 @@ const SETTING_INDEX: Array<{ tab: Tab; label: TranslationKey; hint?: Translation
   { tab: "appearance", label: "settings.intensity" },
   { tab: "appearance", label: "sysmenu.ambiance", hint: "settings.ambianceHintUi" },
   { tab: "appearance", label: "sysmenu.clear", hint: "settings.clearHint" },
+  { tab: "appearance", label: "sysmenu.captureVisible", hint: "sysmenu.captureVisibleHint" },
+  { tab: "appearance", label: "sysmenu.bulge", hint: "sysmenu.bulgeHint" },
   { tab: "appearance", label: "settings.dockHeight" },
   { tab: "appearance", label: "settings.glassTint", hint: "settings.glassTintHint" },
   { tab: "appearance", label: "settings.accent" },
@@ -745,6 +747,12 @@ function AppearanceTab({ s }: { s: Settings }) {
         </Row>
         <Row label={t("sysmenu.clear")} hint={t("settings.clearHint")}>
           <Toggle label={t("sysmenu.clear")} checked={s.clearMode} onChange={(v) => update((x) => ({ ...x, clearMode: v }))} />
+        </Row>
+        <Row label={t("sysmenu.captureVisible")} hint={t("sysmenu.captureVisibleHint")}>
+          <Toggle label={t("sysmenu.captureVisible")} checked={s.captureVisible ?? false} onChange={(v) => update((x) => ({ ...x, captureVisible: v }))} />
+        </Row>
+        <Row label={t("sysmenu.bulge")} hint={t("sysmenu.bulgeHint")}>
+          <Toggle label={t("sysmenu.bulge")} checked={s.glassBulge ?? true} onChange={(v) => update((x) => ({ ...x, glassBulge: v }))} />
         </Row>
         <Row label={t("settings.dockHeight")} hint={`${SIZES[s.size].height}px`}>
           <Segmented value={s.size} options={SIZE_ORDER.map((id) => ({ value: id, label: t(`size.${id}`) }))} onChange={(size) => update((x) => ({ ...x, size }))} />
@@ -1839,6 +1847,12 @@ export function SettingsModal() {
   const [focusSetting, setFocusSetting] = useState<string | null>(null);
   const [version, setVersion] = useState("");
   /** « Check for updates »: running, or what it found (shown in place of the version for a few seconds). */
+  const stU = useStartI18n();
+  const [readyUpdate, setReadyUpdate] = useState<string | null>(null);
+  useEffect(() => {
+    void ipc.pendingUpdate().then((u) => setReadyUpdate(u?.version ?? null)).catch(() => undefined);
+    return subscribe("update:ready", (u) => setReadyUpdate(u.version));
+  }, []);
   const [updateCheck, setUpdateCheck] = useState<{ checking: true } | { checking: false; text: string; failed: boolean; installing: boolean } | null>(null);
   const [saving, setSaving] = useState(false);
   const [confirmReset, setConfirmReset] = useState(false);
@@ -1904,7 +1918,7 @@ export function SettingsModal() {
     setUpdateCheck({ checking: true });
     ipc
       .checkForUpdate()
-      .then((next) => setUpdateCheck({ checking: false, failed: false, installing: next !== null, text: next ? t("update.installing", { version: next }) : t("update.upToDate") }))
+      .then((next) => setUpdateCheck({ checking: false, failed: false, installing: next !== null, text: next ? stU("updateDownloading", { version: next }) : t("update.upToDate") }))
       .catch((e) => setUpdateCheck({ checking: false, failed: true, installing: false, text: `${t("update.failed")}: ${errorMessage(e)}` }));
   };
 
@@ -1983,6 +1997,18 @@ export function SettingsModal() {
               >
                 {updateCheck && !updateCheck.checking ? (updateCheck.failed ? t("update.failed") : updateCheck.text) : `v${version}`}
               </span>
+            )}
+            {readyUpdate && (
+              <button
+                type="button"
+                data-testid="install-update"
+                className="lb-focus shrink-0 rounded-full border-none px-2.5 py-[3px] text-[11px] font-semibold"
+                style={{ background: "var(--lb-text)", color: "var(--lb-ink, #0B0D14)" }}
+                title={stU("updateReady", { version: readyUpdate })}
+                onClick={() => void ipc.installUpdate().catch((e) => setUpdateCheck({ checking: false, failed: true, installing: false, text: errorMessage(e) }))}
+              >
+                {stU("updateInstall")}
+              </button>
             )}
           </div>
 

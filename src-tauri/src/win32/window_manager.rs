@@ -434,8 +434,10 @@ fn build_modal(app: &AppHandle, label: &str, tab: Option<&str>, width: f64, heig
         .inner_size(width, height)
         .decorations(false)
         .transparent(true)
-        .always_on_top(true)
-        .skip_taskbar(true)
+        // Only the detached music player floats over everything; Settings, the picker and the setup are normal
+        // windows that other apps can cover (and that Alt+Tab lists).
+        .always_on_top(label == "mini-player")
+        .skip_taskbar(label == "mini-player")
         .shadow(false)
         .resizable(false)
         .maximizable(false)

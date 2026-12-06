@@ -111,6 +111,8 @@ export const ipc = {
   winKeyAck: (press: number) => invoke<void>("winkey_ack", { press }),
   /** `null`: this is the latest version; else the version now downloading (it installs and relaunches Dora). */
   checkForUpdate: () => invoke<string | null>("check_for_update"),
+  pendingUpdate: () => invoke<{ version: string; notes: string | null } | null>("pending_update"),
+  installUpdate: () => invoke<void>("install_update"),
   launchApp: (path: string) => invoke<void>("launch_app", { path }),
   /** « Nouvelle fenêtre »: starts the app again (a browser with its new-window switch), never focuses the open one. */
   launchNewWindow: (path: string) => invoke<void>("launch_new_window", { path }),
@@ -273,6 +275,7 @@ export interface AppEvents {
   "brightness:changed": number;
   /** The launcher index changed (app installed / removed); payload = app count. */
   "apps-index-updated": number;
+  "update:ready": { version: string; notes: string | null };
   "toast:push": ToastSpec;
   "settings:navigate": string;
   "automation:test": { rule: "preMeetingPause" | "aiLimitWarning" | "revenueMilestone" | "renewalReminder" };

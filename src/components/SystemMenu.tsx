@@ -39,6 +39,7 @@ import { clamp } from "../lib/format";
 import { APP_ICON_THEMES, appCapsuleUrl, appIconUrl, ICON_TILE_BACKGROUND, THEMES } from "../engine/ThemeEngine";
 import type { BtDevice, StartPin, ThemeId, WifiNetwork } from "../types/dora";
 import { StartMain } from "./StartMenu";
+import { useStartI18n } from "../i18n/start";
 
 /** Icons share one stroke weight across the button and the menu. */
 const STROKE = 1.75;
@@ -570,6 +571,20 @@ export function WindowsButton() {
   useEffect(() => (winKey ? acquireWinKey() : undefined), [winKey]);
   useEffect(() => (winKey ? subscribe("winkey:press", () => setOpen((o) => !o)) : undefined), [winKey]);
 
+  // A Dora update downloaded in the background: an orange dot on the button and, once, a toast to install it.
+  const stU = useStartI18n();
+  const [updateReady, setUpdateReady] = useState<string | null>(null);
+  useEffect(() => {
+    const ready = (version: string, announce: boolean) => {
+      setUpdateReady(version);
+      if (announce && !isExtraDock)
+        void ipc.pushToast({ id: "dora-update", kind: "system", title: stU("updateReady", { version }), actionLabel: stU("updateInstall"), action: { kind: "update" } }).catch(() => undefined);
+    };
+    void ipc.pendingUpdate().then((u) => u && ready(u.version, false)).catch(() => undefined);
+    return subscribe("update:ready", (u) => ready(u.version, true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Custom picture (right-click menu): a GIF / PNG / JPG / WebP stored like the Image Frame widget's
   // (`widget_media`, served by wgmedia://, settings keep only the file name). Square tile or a wide banner.
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null);
@@ -678,6 +693,14 @@ export function WindowsButton() {
           <StillFrame url={shown} fit={fit} ratio={ratio} />
         ) : (
           <img src={shown} alt="" draggable={false} className="absolute inset-0 h-full w-full" style={{ objectFit: fit, padding: fit === "contain" ? 3 : 0 }} />
+        )}
+        {updateReady && (
+          <span
+            aria-hidden
+            data-testid="update-dot"
+            className="pointer-events-none absolute end-[3px] top-[3px] h-[9px] w-[9px] rounded-full"
+            style={{ background: "var(--lb-brace)", boxShadow: "0 0 0 2px rgb(11 13 20 / 0.9), 0 0 10px color-mix(in srgb, var(--lb-brace) 80%, transparent)" }}
+          />
         )}
         {!sideDock && (
           // Drag this edge to widen / narrow the button, like resizing a widget.

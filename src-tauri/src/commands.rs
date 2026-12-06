@@ -744,6 +744,18 @@ pub async fn check_for_update(app: AppHandle) -> Result<Option<String>, String> 
     crate::updater::check(&app).await
 }
 
+/// The release already downloaded and waiting for « Aggiorna e riavvia », if any.
+#[tauri::command]
+pub fn pending_update() -> Option<crate::updater::ReadyUpdate> {
+    crate::updater::pending()
+}
+
+/// « Aggiorna e riavvia »: Dora closes, the installer replaces it and starts it again.
+#[tauri::command]
+pub async fn install_update(app: AppHandle) -> Result<(), String> {
+    crate::updater::install_pending(&app)
+}
+
 #[tauri::command]
 pub fn keyboard_layouts() -> Vec<telemetry::KeyboardLayoutEntry> {
     telemetry::keyboard_layouts()
