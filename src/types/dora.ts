@@ -171,6 +171,8 @@ export interface Settings {
   startButtonFit: "cover" | "contain";
   /** The Start menu's own pins, in order (at most 18). Empty: the menu shows the dock's pins. */
   startPins?: StartPin[];
+  /** Dock and Start icons: Dora's symbols filled (default) or outlined, or the apps' own icons. */
+  appIconStyle?: "filled" | "outline" | "original";
   /** Dock corner radius in px; cards stay concentric (radius − padding). */
   dockRadius: number;
   /** Liquid-glass refraction multiplier, 0.5 .. 2 (1 = calibrated). */

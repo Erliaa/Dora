@@ -281,6 +281,8 @@ pub struct Settings {
     /// The Start menu's own pins (« Fissate »), in order, at most `MAX_START_PINS`. Separate from the dock's pins;
     /// while empty the menu shows the dock's pins instead.
     pub start_pins: Vec<StartPin>,
+    /// App icons in the dock and Start: "filled" (Dora's symbols), "outline" (the same, outlined) or "original" (Windows').
+    pub app_icon_style: String,
     /// Dock corner radius in px (cards follow concentrically).
     pub dock_radius: f64,
     /// Liquid-glass refraction strength multiplier (0.5 .. 2, 1 = calibrated default).
@@ -304,8 +306,8 @@ impl Default for WorldClock {
 impl Default for Settings {
     fn default() -> Self {
         Self {
-            theme: "beige".into(), // the Dora icon colour; a new install starts in Dora, not the WinGlass glass
-            size: "medium".into(),
+            theme: "liquid-glass".into(), // Dora starts in its glass (design board « Vetro »)
+            size: "large".into(),
             position: "bottom".into(),
             monitor: None,
             monitor_pinned: false,
@@ -325,7 +327,7 @@ impl Default for Settings {
             // « Lancer au démarrage de Windows » is on for a fresh install.
             launch_at_login: true,
             eco_mode: crate::win32::os::low_end_pc(),
-            accent: "#0A84FF".into(),
+            accent: "#8EC5FF".into(),
             language: "fr".into(),
             glass_frost_level: DEFAULT_FROST_LEVEL,
             clear_mode: false,
@@ -350,6 +352,7 @@ impl Default for Settings {
             custom_css: String::new(),
             start_button_fit: "cover".into(),
             start_pins: Vec::new(),
+            app_icon_style: "filled".into(),
             dock_radius: 22.0,
             glass_refraction: 1.0,
             schema: SCHEMA,
@@ -454,6 +457,9 @@ impl Settings {
         }
         // Only a file this app stored itself (never a path) is shown as the Start button.
         settings.start_button_image_path.take_if(|name| !crate::storage::media::valid_name(name));
+        if !matches!(settings.app_icon_style.as_str(), "filled" | "outline" | "original") {
+            settings.app_icon_style = "filled".into();
+        }
         settings.start_pins.retain(|p| !p.path.trim().is_empty());
         settings.start_pins.truncate(MAX_START_PINS);
         if settings.start_button_fit != "contain" {
@@ -551,10 +557,10 @@ mod tests {
     }
 
     #[test]
-    fn first_launch_is_french_dora_beige_with_hidden_taskbar() {
+    fn first_launch_is_french_dora_glass_with_hidden_taskbar() {
         let s = Settings::default();
         assert_eq!(s.language, "fr");
-        assert_eq!(s.theme, "beige");
+        assert_eq!(s.theme, "liquid-glass");
         assert!(s.win_key_menu);
         assert!(Settings::parse(r#"{"theme":"black"}"#).0.win_key_menu, "a WinGlass settings file without the key gets it on");
         assert_eq!(s.glass_frost_level, DEFAULT_FROST_LEVEL);

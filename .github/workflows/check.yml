@@ -22,3 +22,6 @@ jobs:
       - name: Motore (Rust)
         working-directory: src-tauri
         run: cargo check --locked --all-targets
+      - name: Test (impostazioni e ricerca app)
+        working-directory: src-tauri
+        run: cargo test --locked --lib -- storage::settings win32::app_search

@@ -34,21 +34,21 @@ export const THEMES: Record<ThemeId, ThemeTokens> = {
   "liquid-glass": {
     id: "liquid-glass",
     scheme: "dark",
-    surface: "rgba(16, 18, 24, 0.30)",
-    border: "1px solid rgb(255 255 255 / 0.2)",
+    // Dora glass (design board « Design system »): ink base, snow text, the 1.5 px chromatic edge (sky left, brace right).
+    surface: "rgba(11, 13, 20, 0.30)",
+    border: "1px solid rgb(255 255 255 / 0.18)",
     // Near-clear tiles with a thin specular edge: they must not darken the clear capsule.
-    card: "rgb(255 255 255 / 0.045)",
-    cardBorder: "rgb(255 255 255 / 0.14)",
-    cardHover: "rgb(255 255 255 / 0.09)",
-    text: "#F5F5F7",
-    muted: "rgba(235, 235, 245, 0.7)",
-    faint: "rgba(235, 235, 245, 0.4)",
+    card: "rgb(255 255 255 / 0.06)",
+    cardBorder: "rgb(255 255 255 / 0.12)",
+    cardHover: "rgb(255 255 255 / 0.12)",
+    text: "#F4F5F8",
+    muted: "rgba(244, 245, 248, 0.66)",
+    faint: "rgba(244, 245, 248, 0.4)",
     track: "rgb(255 255 255 / 0.16)",
     backdrop: "none",
-    // Popovers (tray grid, volume mixer, search, previews, menus) share the clear glossy finish:
-    // a top sheen over a lighter veil, plus a specular inner lip.
-    menu: "linear-gradient(180deg in oklch, rgb(255 255 255 / 0.1), rgb(255 255 255 / 0.02) 42%, rgb(255 255 255 / 0)), rgba(28, 30, 36, 0.8)",
-    shadow: "0 10px 36px rgb(0 0 0 / 0.3), inset 0 1px 0 rgb(255 255 255 / 0.2)",
+    // Popovers (tray grid, volume mixer, search, previews, menus): ink glass with a top sheen.
+    menu: "linear-gradient(180deg in oklch, rgb(255 255 255 / 0.08), rgb(255 255 255 / 0.02) 42%, rgb(255 255 255 / 0)), linear-gradient(180deg, rgba(28, 30, 40, 0.86), rgba(16, 18, 26, 0.9))",
+    shadow: "0 24px 60px rgb(0 0 0 / 0.45), inset 0 1px 0 rgb(255 255 255 / 0.22), inset 1.5px 0 0 rgb(130 200 255 / 0.16), inset -1.5px 0 0 rgb(255 160 100 / 0.16)",
     usesGlassShader: true,
   },
   // Matte Liquid Glass: same lens, deeper creamy diffusion, subdued rim, velvety dark veil.
@@ -312,7 +312,7 @@ interface GlassOptics {
 }
 
 const OPTICS: Partial<Record<ThemeId, GlassOptics>> = {
-  "liquid-glass": { tintRgb: [16 / 255, 18 / 255, 24 / 255], frost: [0, 1], rim: 1, refraction: 1, vibrancy: 1.38 },
+  "liquid-glass": { tintRgb: [11 / 255, 13 / 255, 20 / 255], frost: [0, 1], rim: 1, refraction: 1, vibrancy: 1.38 },
   "matte-glass": { tintRgb: [14 / 255, 15 / 255, 20 / 255], frost: [0.45, 1], rim: 0.55, refraction: 0.6, vibrancy: 1.12 },
 };
 

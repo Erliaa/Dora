@@ -43,6 +43,7 @@ import { AppIcon } from "./AppIcon";
 import { LiquidGlassToggle } from "./LiquidGlassToggle";
 import { PanelBackdrop, type BackdropState } from "./PanelBackdrop";
 import { MotionPresets, TintDrop } from "./SetupWizard";
+import { useStartI18n } from "../i18n/start";
 import { LANGUAGES, useI18n, type TranslationKey } from "../i18n";
 import { TRANSLATIONS } from "../i18n/translations";
 import { smartFilter } from "../lib/smartSearch";
@@ -440,6 +441,7 @@ function SearchHotkeyRow({ on }: { on: boolean }) {
 }
 
 function GeneralTab({ s }: { s: Settings }) {
+  const st = useStartI18n();
   const { t, lang } = useI18n();
   const taskbarOptions: Array<{ value: TaskbarMode; label: string }> = [
     { value: "auto_hide", label: t("settings.taskbar.autoHide") },
@@ -582,6 +584,19 @@ function GeneralTab({ s }: { s: Settings }) {
             onChange={(v) => update((x) => ({ ...x, timeFormat: v }))}
           />
           <p className="m-0 text-[11px] lb-muted">{t("settings.timeFormatHint")}</p>
+        </div>
+        <div data-setting={st("iconStyle")} className="mt-2 flex flex-col gap-1.5 border-0 border-t border-solid pt-2.5" style={{ borderColor: "var(--g-hair)" }}>
+          <span className="text-[12.5px]">{st("iconStyle")}</span>
+          <Segmented
+            value={s.appIconStyle ?? "filled"}
+            options={[
+              { value: "filled", label: st("iconFilled") },
+              { value: "outline", label: st("iconOutline") },
+              { value: "original", label: st("iconOriginal") },
+            ]}
+            onChange={(v) => update((x) => ({ ...x, appIconStyle: v }))}
+          />
+          <p className="m-0 text-[11px] lb-muted">{st("iconStyleHint")}</p>
         </div>
       </Section>
       <Section title={t("settings.support")}>
@@ -1782,9 +1797,9 @@ function AdvancedTab({ s }: { s: Settings }) {
 
 /** Case- and accent-insensitive ("apparence" finds "Apparence", "meteo" finds "Météo"). */
 const APPEARANCE_DEFAULTS: Partial<Settings> = {
-  theme: "beige",
-  size: "medium",
-  accent: "#0A84FF",
+  theme: "liquid-glass",
+  size: "large",
+  accent: "#8EC5FF",
   glassFrostLevel: DEFAULT_FROST_LEVEL,
   clearMode: false,
   musicAmbiance: false,

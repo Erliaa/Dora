@@ -3,6 +3,8 @@
 import { AppWindow } from "lucide-react";
 import { useEffect, useState } from "react";
 import { ipc } from "../lib/ipc";
+import { useHub } from "../engine/DataHub";
+import { DoraGlyph, doraGlyphFor } from "../lib/doraIcons";
 
 /** Bounded per-window icon cache (the backend LRU holds the PNGs; this only avoids re-asking). */
 const ICONS = new Map<string, string | null>();
@@ -31,8 +33,11 @@ export function useIcon(path: string): string | null {
   return url;
 }
 
-export function AppIcon({ iconKey, size = 24 }: { iconKey: string; size?: number }) {
+export function AppIcon({ iconKey, size = 24, name }: { iconKey: string; size?: number; name?: string }) {
   const url = useIcon(iconKey);
+  const style = useHub((s) => s.settings?.appIconStyle ?? "filled");
+  const glyph = style === "original" ? null : doraGlyphFor(name, iconKey);
+  if (glyph) return <DoraGlyph glyph={glyph} size={size} outline={style === "outline"} />;
   return url ? (
     <img src={url} alt="" className="shrink-0 object-contain" style={{ width: size, height: size }} draggable={false} />
   ) : (

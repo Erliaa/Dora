@@ -18,6 +18,7 @@ import { WindowPreviewCard } from "../components/WindowPreviewCard";
 import { getHub, useHub } from "../engine/DataHub";
 import { useI18n } from "../i18n";
 import { canElevate, errorMessage, ipc, isExtraDock, subscribe } from "../lib/ipc";
+import { DoraGlyph, doraGlyphFor } from "../lib/doraIcons";
 import { patchSettings, usePreview, useSettings } from "../lib/hooks";
 import { exeKey, moveId, orderApps, stepVolume } from "../lib/dockApps";
 import { pushDragCapture } from "../lib/hitRegions";
@@ -134,6 +135,8 @@ function AppButton(props: {
   const { app, onError, onHoverStart, onHoverEnd, onDismissPreview, onChanged, dropTarget, dropCount, drag, dragStyle } = props;
   const { t } = useI18n();
   const icon = useIcon(app.iconKey);
+  const iconStyle = useHub((s) => s.settings?.appIconStyle ?? "filled");
+  const glyph = iconStyle === "original" ? null : doraGlyphFor(app.name, app.exePath ?? app.iconKey);
   const [menu, setMenu] = useState(false);
   const [ctx, setCtx] = useState<{ x: number; y: number } | null>(null);
   const [recent, setRecent] = useState<RecentItem[]>([]);
@@ -335,7 +338,9 @@ function AppButton(props: {
           // The bounce runs until the app has a window (checked once per hop, so it always lands), 10 s at most.
           onAnimationIteration={() => (running || Date.now() - bounceSince.current > 10_000) && setBouncing(false)}
         >
-          {icon ? (
+          {glyph ? (
+            <DoraGlyph glyph={glyph} size="var(--lb-icon)" outline={iconStyle === "outline"} style={{ opacity: allMinimized ? 0.72 : 1 }} />
+          ) : icon ? (
             <img
               src={icon}
               alt=""

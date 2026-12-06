@@ -102,8 +102,8 @@ function Glyph({ icon: Icon, tint, size = 28 }: { icon: LucideIcon; tint?: strin
   );
 }
 
-function ResultIcon({ r, size }: { r: Pick<Result, "iconKey" | "glyph" | "tint">; size: number }) {
-  if (r.iconKey) return <AppIcon iconKey={r.iconKey} size={size} />;
+function ResultIcon({ r, size }: { r: Pick<Result, "iconKey" | "glyph" | "tint" | "title" | "group">; size: number }) {
+  if (r.iconKey) return <AppIcon iconKey={r.iconKey} size={size} name={r.group === "app" ? r.title : undefined} />;
   return <Glyph icon={r.glyph ?? FileIcon} tint={r.tint} size={size} />;
 }
 
@@ -426,7 +426,7 @@ export function StartMain(props: StartMainProps) {
             onClick={(e) => launch(p.path, e.ctrlKey && e.shiftKey)}
             onContextMenu={(e) => openMenu(e, p.path, p.name)}
           >
-            <AppIcon iconKey={p.path} size={36} />
+            <AppIcon iconKey={p.path} size={36} name={p.name} />
             <span className="w-full truncate text-center text-[11.5px]">{p.name}</span>
           </button>
         ))}
@@ -475,7 +475,7 @@ export function StartMain(props: StartMainProps) {
                 onClick={(e) => launch(a.path, e.ctrlKey && e.shiftKey)}
                 onContextMenu={(e) => openMenu(e, a.path, a.name)}
               >
-                <AppIcon iconKey={a.path} size={26} />
+                <AppIcon iconKey={a.path} size={26} name={a.name} />
                 <span className="truncate">{a.name}</span>
               </button>
             </div>

@@ -10,6 +10,14 @@
 [dir="rtl"] *::after {
   letter-spacing: normal !important;
 }
+html[data-scheme="light"] {
+  --lb-green: #1f9d5c;
+  --lb-amber: #e08a00;
+  --lb-red: #d33a3a;
+  --lb-purple: #7a5cf0;
+  --lb-brace: #e36a1e;
+  --lb-sky: #2f7fd8;
+}
 html[dir="rtl"] {
   font-family: "Segoe UI", "Tahoma", "Noto Sans Arabic", sans-serif;
 }
@@ -47,7 +55,7 @@ html[dir="rtl"] {
   --lb-backdrop: blur(28px) saturate(180%);
   --lb-menu: rgba(28, 28, 32, 0.9);
   --lb-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
-  --lb-accent: #0a84ff;
+  --lb-accent: #8ec5ff;
   --lb-height: 48px;
   --lb-padding: 5px;
   --lb-padding-x: 10px;
@@ -61,11 +69,18 @@ html[dir="rtl"] {
   --lb-font: 12px;
   --lb-small: 10px;
   --lb-large: 17px;
-  --lb-green: #30d158;
-  --lb-amber: #ffb340;
-  --lb-red: #ff453a;
-  --lb-purple: #bf5af2;
-  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  /* Dora palette (design board « Design system »): menta, ambra, corallo, viola, brace, cielo. */
+  --lb-green: #8fe3b5;
+  --lb-amber: #ffd27a;
+  --lb-red: #ff8f8f;
+  --lb-purple: #b9a7ff;
+  --lb-brace: #ff8a3d;
+  --lb-sky: #8ec5ff;
+  --lb-ink: #0b0d14;
+  /* One spring for panels, menus, tooltips and sizes: fast rise, 2 % overshoot, settle (560 ms). */
+  --lb-spring: linear(0, 0.054 4%, 0.194 8%, 0.383 12.5%, 0.581 17%, 0.758 21.5%, 0.893 26%, 0.975 30.5%, 1.014 35%, 1.02 40%, 1.008 47%, 0.997 55%, 0.993 63%, 0.998 80%, 1);
+  --lb-mono: "Geist Mono Variable", ui-monospace, "Cascadia Mono", monospace;
+  font-family: "Geist Variable", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
   font-size: var(--lb-font);
   color: var(--lb-text);
   -webkit-font-smoothing: antialiased;
@@ -468,18 +483,16 @@ html[data-eco="true"] .lb-sweep {
   z-index: 40;
   pointer-events: none;
   white-space: nowrap;
-  padding: 3px 9px;
-  border-radius: 999px;
-  font-size: var(--lb-small);
-  font-weight: 600;
-  color: var(--lb-text);
-  background: var(--lb-menu);
-  border: var(--lb-border);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28);
-  backdrop-filter: blur(20px) saturate(170%);
-  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  padding: 5px 10px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #f4f5f8;
+  background: #24262e;
+  border: 1px solid rgb(255 255 255 / 0.1);
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35);
   opacity: 0;
-  transition: opacity 120ms ease;
+  transition: opacity 160ms ease;
 }
 
 /* Dock hidden behind a fullscreen app: nothing is visible, so nothing animates. */
@@ -888,16 +901,17 @@ html[data-hidden="true"] *::after {
   inset: 0 auto auto 0;
   z-index: 2147483647;
   max-width: min(320px, calc(100vw - 8px));
-  padding: 4px 8px;
-  border: 1px solid rgb(255 255 255 / 0.12);
+  padding: 5px 10px;
+  border: 1px solid rgb(255 255 255 / 0.1);
   border-radius: 8px;
-  background: var(--lb-menu);
-  color: var(--lb-text);
-  font-size: calc(var(--lb-small) + 1px);
+  background: #24262e;
+  color: #f4f5f8;
+  box-shadow: 0 8px 22px rgb(0 0 0 / 0.35);
+  font-size: 12px;
   line-height: 1.35;
   overflow-wrap: anywhere;
   pointer-events: none;
-  animation: lb-tip-in 120ms ease-out;
+  animation: lb-tip-in 420ms var(--lb-spring);
 }
 .lb-tip[hidden] {
   display: none;
@@ -905,6 +919,7 @@ html[data-hidden="true"] *::after {
 @keyframes lb-tip-in {
   from {
     opacity: 0;
+    translate: 0 6px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
