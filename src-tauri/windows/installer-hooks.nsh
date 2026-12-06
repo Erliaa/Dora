@@ -1,4 +1,4 @@
-; WinGlass / WinGloss -> Lucent. The product name is part of the install folder and of the uninstall key, so this
+; Lucent / WinGloss / WinGlass -> Dora. The product name is part of the install folder and of the uninstall key, so this
 ; installer does not see an install under a former name as its own. It removes it here (the app copies the user's
 ; data on first start, see storage::db::migrate_legacy_data) and recreates the shortcuts that uninstall takes away,
 ; which an /UPDATE install (the auto-updater) would otherwise skip.
@@ -30,6 +30,7 @@ Var LegacyDesktopLnk
 !macro NSIS_HOOK_PREINSTALL
   StrCpy $LegacyStartMenuLnk 0
   StrCpy $LegacyDesktopLnk 0
+  !insertmacro RETIRE_LEGACY_INSTALL "Lucent"
   !insertmacro RETIRE_LEGACY_INSTALL "WinGloss"
   !insertmacro RETIRE_LEGACY_INSTALL "WinGlass"
 !macroend

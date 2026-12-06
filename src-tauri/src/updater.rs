@@ -2,7 +2,7 @@
 //!
 //! One check 10 s after start, then every 6 h, and on demand from Settings (`check_for_update`). A newer release is
 //! downloaded, the native taskbar is restored (invariant 2), then the passive NSIS installer replaces the exe and
-//! relaunches lucent. A dev / cargo build (`debug_assertions`) never checks on its own and never installs.
+//! relaunches dora. A dev / cargo build (`debug_assertions`) never checks on its own and never installs.
 
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
@@ -65,7 +65,7 @@ pub async fn check(app: &AppHandle) -> Result<Option<String>, String> {
 async fn install(app: &AppHandle, update: Update) -> tauri_plugin_updater::Result<()> {
     let result = update.download_and_install(|_, _| {}, || crate::win32::taskbar::restore_for_exit()).await;
     if result.is_err() && taskbar::quitting() {
-        // The installer never took over (an antivirus blocked it, the download was refused...) and Lucent keeps
+        // The installer never took over (an antivirus blocked it, the download was refused...) and Dora keeps
         // running: hand the taskbar back to the user's mode instead of leaving Windows' bar out next to the dock,
         // unable to hide it again until the next start (#13).
         taskbar::cancel_quit();

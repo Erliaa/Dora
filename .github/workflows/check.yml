@@ -1,0 +1,24 @@
+name: check
+# Compila Dora su Windows a ogni modifica: se qualcosa si rompe, la spunta diventa rossa.
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: swatinem/rust-cache@v2
+        with: { workspaces: src-tauri }
+      # La cache di build locale (C:/BuildCache) serve solo sul PC di sviluppo.
+      - run: Remove-Item -Recurse -Force .cargo
+      - run: npm ci
+      - name: Interfaccia (TypeScript + Vite)
+        run: npm run build
+      - name: Motore (Rust)
+        working-directory: src-tauri
+        run: cargo check --locked --all-targets

@@ -1,5 +1,5 @@
 # Helper for scripts/verify-e2e.mjs: inspects the native taskbar, measures process memory,
-# presses the emergency hotkey, probes lucent's window visibility (hover, fullscreen + Alt+Tab).
+# presses the emergency hotkey, probes dora's window visibility (hover, fullscreen + Alt+Tab).
 # Prints one JSON object.
 param(
   [Parameter(Mandatory = $true)][ValidateSet("taskbar", "memory", "hotkey", "windows", "hover", "fullscreen")][string]$Action,
@@ -11,7 +11,7 @@ param(
 Add-Type @"
 using System;
 using System.Runtime.InteropServices;
-public static class LucentProbe {
+public static class DoraProbe {
   [StructLayout(LayoutKind.Sequential)]
   public struct APPBARDATA { public uint cbSize; public IntPtr hWnd; public uint uCallbackMessage; public uint uEdge; public int l, t, r, b; public IntPtr lParam; }
   [DllImport("shell32.dll")] public static extern UIntPtr SHAppBarMessage(uint msg, ref APPBARDATA data);
@@ -28,7 +28,7 @@ public static class LucentProbe {
   [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr lParam);
   [StructLayout(LayoutKind.Sequential)] public struct RECT { public int l, t, r, b; }
   [DllImport("user32.dll")] public static extern bool GetWindowRect(IntPtr hwnd, out RECT r);
-  /// Visible top-level windows owned by `pid` (lucent: dock + toast; the 1x1 sentinel and the 16x16 tao event target are ignored).
+  /// Visible top-level windows owned by `pid` (dora: dock + toast; the 1x1 sentinel and the 16x16 tao event target are ignored).
   public static int VisibleWindows(uint pid) {
     int count = 0;
     EnumWindows((h, l) => { uint p; GetWindowThreadProcessId(h, out p); RECT rc; if (p == pid && IsWindowVisible(h) && GetWindowRect(h, out rc) && rc.r - rc.l > 32 && rc.b - rc.t > 32) count++; return true; }, IntPtr.Zero);
@@ -66,70 +66,70 @@ function Pump([int]$ms) {
 
 switch ($Action) {
   "windows" {
-    @{ visible = [LucentProbe]::VisibleWindows([uint32]$ProcessId); trayVisible = [LucentProbe]::TrayVisible() } | ConvertTo-Json -Compress
+    @{ visible = [DoraProbe]::VisibleWindows([uint32]$ProcessId); trayVisible = [DoraProbe]::TrayVisible() } | ConvertTo-Json -Compress
   }
   "hover" {
     # Park the cursor on the pill (hit-test makes the dock interactive) and make sure it stays up.
-    [void][LucentProbe]::SetProcessDPIAware()
-    [void][LucentProbe]::SetCursorPos($X, $Y)
+    [void][DoraProbe]::SetProcessDPIAware()
+    [void][DoraProbe]::SetCursorPos($X, $Y)
     Start-Sleep -Milliseconds 700
-    $during = [LucentProbe]::VisibleWindows([uint32]$ProcessId)
-    [void][LucentProbe]::SetCursorPos($X, $Y - 300)
+    $during = [DoraProbe]::VisibleWindows([uint32]$ProcessId)
+    [void][DoraProbe]::SetCursorPos($X, $Y - 300)
     Start-Sleep -Milliseconds 400
-    @{ duringHover = $during; afterHover = [LucentProbe]::VisibleWindows([uint32]$ProcessId); trayVisible = [LucentProbe]::TrayVisible() } | ConvertTo-Json -Compress
+    @{ duringHover = $during; afterHover = [DoraProbe]::VisibleWindows([uint32]$ProcessId); trayVisible = [DoraProbe]::TrayVisible() } | ConvertTo-Json -Compress
   }
   "fullscreen" {
     # A real borderless fullscreen window in front -> dock hidden; Alt+Tab -> dock back at once.
-    [void][LucentProbe]::SetProcessDPIAware()
+    [void][DoraProbe]::SetProcessDPIAware()
     Add-Type -AssemblyName System.Windows.Forms
     $pid32 = [uint32]$ProcessId
-    $before = [LucentProbe]::VisibleWindows($pid32)
+    $before = [DoraProbe]::VisibleWindows($pid32)
     $form = New-Object System.Windows.Forms.Form
     $form.FormBorderStyle = "None"
     $form.StartPosition = "Manual"
     $form.Bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $form.BackColor = [System.Drawing.Color]::Black
     $form.ShowInTaskbar = $true
-    $form.Text = "lucent fullscreen probe"
+    $form.Text = "dora fullscreen probe"
     $form.Show()
     # A synthetic Alt tap grants this process the right to take the foreground.
-    [LucentProbe]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [LucentProbe]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
-    [void][LucentProbe]::SetForegroundWindow($form.Handle)
+    [DoraProbe]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero); [DoraProbe]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+    [void][DoraProbe]::SetForegroundWindow($form.Handle)
     $form.Activate()
     Pump 1300
-    $fgIsProbe = [LucentProbe]::GetForegroundWindow() -eq $form.Handle
-    $inFullscreen = [LucentProbe]::VisibleWindows($pid32)
+    $fgIsProbe = [DoraProbe]::GetForegroundWindow() -eq $form.Handle
+    $inFullscreen = [DoraProbe]::VisibleWindows($pid32)
     # Alt+Tab: hold Alt, tap Tab, sample while the switcher is up, then release.
-    [LucentProbe]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
-    [LucentProbe]::keybd_event(0x09, 0, 0, [UIntPtr]::Zero); [LucentProbe]::keybd_event(0x09, 0, 2, [UIntPtr]::Zero)
+    [DoraProbe]::keybd_event(0x12, 0, 0, [UIntPtr]::Zero)
+    [DoraProbe]::keybd_event(0x09, 0, 0, [UIntPtr]::Zero); [DoraProbe]::keybd_event(0x09, 0, 2, [UIntPtr]::Zero)
     $sw = [Diagnostics.Stopwatch]::StartNew()
     $wakeMs = -1
     while ($sw.ElapsedMilliseconds -lt 1500) {
       [System.Windows.Forms.Application]::DoEvents()
-      if ([LucentProbe]::VisibleWindows($pid32) -gt 0) { $wakeMs = $sw.ElapsedMilliseconds; break }
+      if ([DoraProbe]::VisibleWindows($pid32) -gt 0) { $wakeMs = $sw.ElapsedMilliseconds; break }
       Start-Sleep -Milliseconds 10
     }
-    $switcherClass = [LucentProbe]::ForegroundClass()
-    [LucentProbe]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
+    $switcherClass = [DoraProbe]::ForegroundClass()
+    [DoraProbe]::keybd_event(0x12, 0, 2, [UIntPtr]::Zero)
     Pump 500
-    $afterAltTab = [LucentProbe]::VisibleWindows($pid32)
-    $fgAfter = [LucentProbe]::ForegroundClass()
+    $afterAltTab = [DoraProbe]::VisibleWindows($pid32)
+    $fgAfter = [DoraProbe]::ForegroundClass()
     $form.Close()
     $form.Dispose()
     Pump 400
     @{
       before = $before; inFullscreen = $inFullscreen; foregroundWasProbe = $fgIsProbe
       wakeMs = $wakeMs; switcherClass = $switcherClass; afterAltTab = $afterAltTab; foregroundAfter = $fgAfter
-      afterClose = [LucentProbe]::VisibleWindows($pid32)
+      afterClose = [DoraProbe]::VisibleWindows($pid32)
     } | ConvertTo-Json -Compress
   }
   "taskbar" {
-    $state = [LucentProbe]::AppBarState()
-    @{ autoHide = [bool]($state -band 1); visible = [LucentProbe]::TrayVisible(); overflow = [LucentProbe]::OverflowVisible() } | ConvertTo-Json -Compress
+    $state = [DoraProbe]::AppBarState()
+    @{ autoHide = [bool]($state -band 1); visible = [DoraProbe]::TrayVisible(); overflow = [DoraProbe]::OverflowVisible() } | ConvertTo-Json -Compress
   }
   "hotkey" {
     # Ctrl + Alt + Shift + R
-    [LucentProbe]::Chord([byte[]](0x11, 0x12, 0x10, 0x52))
+    [DoraProbe]::Chord([byte[]](0x11, 0x12, 0x10, 0x52))
     @{ sent = $true } | ConvertTo-Json -Compress
   }
   "memory" {
