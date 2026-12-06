@@ -578,7 +578,7 @@ export function WindowsButton() {
     const ready = (version: string, announce: boolean) => {
       setUpdateReady(version);
       if (announce && !isExtraDock)
-        void ipc.pushToast({ id: "dora-update", kind: "system", title: stU("updateReady", { version }), actionLabel: stU("updateInstall"), action: { kind: "update" } }).catch(() => undefined);
+        void ipc.pushToast({ id: "dora-update", kind: "system", title: stU("updateReady", { version }), actionLabel: stU("updateInstall"), action: { kind: "update" }, sound: "done" }).catch(() => undefined);
     };
     void ipc.pendingUpdate().then((u) => u && ready(u.version, false)).catch(() => undefined);
     return subscribe("update:ready", (u) => ready(u.version, true));

@@ -173,6 +173,9 @@ export interface Settings {
   startPins?: StartPin[];
   /** Dock and Start icons: Dora's symbols filled (default) or outlined, or the apps' own icons. */
   appIconStyle?: "filled" | "outline" | "original";
+  /** Settings › Suoni: short tones for important notifications, and their volume (0..1). */
+  soundsEnabled?: boolean;
+  soundVolume?: number;
   /** Dock corner radius in px; cards stay concentric (radius − padding). */
   dockRadius: number;
   /** Liquid-glass refraction multiplier, 0.5 .. 2 (1 = calibrated). */
@@ -736,6 +739,8 @@ export interface ToastSpec {
   kind?: "calendar" | "ai" | "revenue" | "renewal" | "system" | "prayer";
   actionLabel?: string;
   action?: ToastAction;
+  /** Sound for a « system » toast that matters (other kinds pick theirs); false keeps any toast silent. */
+  sound?: "notify" | "calendar" | "ai" | "critical" | "drop" | "done" | false;
   /** Second pill (e.g. « Résilier » next to « Garder »). */
   secondaryLabel?: string;
   secondaryAction?: ToastAction;

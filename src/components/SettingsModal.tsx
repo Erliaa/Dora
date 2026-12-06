@@ -44,6 +44,7 @@ import { LiquidGlassToggle } from "./LiquidGlassToggle";
 import { PanelBackdrop, type BackdropState } from "./PanelBackdrop";
 import { MotionPresets, TintDrop } from "./SetupWizard";
 import { useStartI18n } from "../i18n/start";
+import { playSound } from "../lib/sounds";
 import { LANGUAGES, useI18n, type TranslationKey } from "../i18n";
 import { TRANSLATIONS } from "../i18n/translations";
 import { smartFilter } from "../lib/smartSearch";
@@ -599,6 +600,29 @@ function GeneralTab({ s }: { s: Settings }) {
             onChange={(v) => update((x) => ({ ...x, appIconStyle: v }))}
           />
           <p className="m-0 text-[11px] lb-muted">{st("iconStyleHint")}</p>
+        </div>
+        <div data-setting={st("sounds")} className="mt-2 flex flex-col gap-1.5 border-0 border-t border-solid pt-2.5" style={{ borderColor: "var(--g-hair)" }}>
+          <span className="flex items-center justify-between gap-3">
+            <span className="text-[12.5px]">{st("sounds")}</span>
+            <Toggle label={st("sounds")} checked={s.soundsEnabled ?? true} onChange={(v) => update((x) => ({ ...x, soundsEnabled: v }))} />
+          </span>
+          {(s.soundsEnabled ?? true) && (
+            <span className="flex items-center gap-2">
+              <Segmented
+                value={(s.soundVolume ?? 0.6) <= 0.35 ? "low" : (s.soundVolume ?? 0.6) >= 0.85 ? "high" : "mid"}
+                options={[
+                  { value: "low", label: st("soundLow") },
+                  { value: "mid", label: st("soundMid") },
+                  { value: "high", label: st("soundHigh") },
+                ]}
+                onChange={(v) => {
+                  update((x) => ({ ...x, soundVolume: v === "low" ? 0.3 : v === "high" ? 1 : 0.6 }));
+                  window.setTimeout(() => playSound("notify"), 80);
+                }}
+              />
+            </span>
+          )}
+          <p className="m-0 text-[11px] lb-muted">{st("soundsHint")}</p>
         </div>
       </Section>
       <Section title={t("settings.support")}>

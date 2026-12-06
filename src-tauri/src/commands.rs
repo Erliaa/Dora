@@ -744,6 +744,18 @@ pub async fn check_for_update(app: AppHandle) -> Result<Option<String>, String> 
     crate::updater::check(&app).await
 }
 
+/// Picture under the cursor while shelf files are dragged out to another app: Dora's icon, written once next to its
+/// data (the drag API takes a file path).
+#[tauri::command]
+pub fn drag_icon_path() -> Result<String, String> {
+    let path = crate::storage::db::data_dir().join("drag-icon.png");
+    if !path.exists() {
+        std::fs::create_dir_all(crate::storage::db::data_dir()).map_err(|e| e.to_string())?;
+        std::fs::write(&path, include_bytes!("../icons/64x64.png")).map_err(|e| e.to_string())?;
+    }
+    Ok(path.to_string_lossy().into_owned())
+}
+
 /// The release already downloaded and waiting for « Aggiorna e riavvia », if any.
 #[tauri::command]
 pub fn pending_update() -> Option<crate::updater::ReadyUpdate> {

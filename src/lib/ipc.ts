@@ -113,6 +113,7 @@ export const ipc = {
   checkForUpdate: () => invoke<string | null>("check_for_update"),
   pendingUpdate: () => invoke<{ version: string; notes: string | null } | null>("pending_update"),
   installUpdate: () => invoke<void>("install_update"),
+  dragIconPath: () => invoke<string>("drag_icon_path"),
   launchApp: (path: string) => invoke<void>("launch_app", { path }),
   /** « Nouvelle fenêtre »: starts the app again (a browser with its new-window switch), never focuses the open one. */
   launchNewWindow: (path: string) => invoke<void>("launch_new_window", { path }),

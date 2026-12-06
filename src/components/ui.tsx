@@ -282,8 +282,10 @@ export function Popover(props: {
   /** Custom surface: no default menu background / padding (the caller styles it). */
   surface?: CSSProperties;
   testId?: string;
+  /** Stays open when the dock loses focus (the file shelf: files are picked in Explorer and dragged back). */
+  keepOnBlur?: boolean;
 }) {
-  const { anchor, open, onClose, width, children, surface, testId } = props;
+  const { anchor, open, onClose, width, children, surface, testId, keepOnBlur } = props;
   const position = useHub((s) => s.position);
   const ref = useRef<HTMLDivElement | null>(null);
   const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
@@ -356,7 +358,7 @@ export function Popover(props: {
       onClose();
     };
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const onBlur = () => onClose();
+    const onBlur = () => !keepOnBlur && onClose();
     document.addEventListener("pointerdown", onDown, true);
     document.addEventListener("keydown", onKey);
     window.addEventListener("blur", onBlur);
@@ -365,7 +367,7 @@ export function Popover(props: {
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("blur", onBlur);
     };
-  }, [open, onClose, anchor]);
+  }, [open, onClose, anchor, keepOnBlur]);
 
   const positioned = style.visibility !== "hidden";
   if (!mounted || (!open && !positioned)) return null;

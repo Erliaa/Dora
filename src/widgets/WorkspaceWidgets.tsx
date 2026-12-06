@@ -10,6 +10,8 @@ import { useI18n } from "../i18n";
 import { usePolled } from "../lib/hooks";
 import { errorMessage, ipc } from "../lib/ipc";
 import type { Desktops, ShelfItem, WidgetProps } from "../types/dora";
+import { startDrag } from "@crabnebula/tauri-plugin-drag";
+import { playSound } from "../lib/sounds";
 
 const SAMPLE_DESKTOPS: Desktops = { names: ["", "Dev", ""], current: 1 };
 const MAX_DOTS = 9;
@@ -143,11 +145,15 @@ export function ShelfWidget({ span, preview }: WidgetProps) {
   // Files dragged from Explorer onto the tile join the shelf (positions are physical px).
   useEffect(() => {
     if (preview) return;
+    // The tile, or the open shelf card: files picked in Explorer can be dropped on either.
     const inside = (p: { x: number; y: number }) => {
-      const r = ref.current?.getBoundingClientRect();
       const x = p.x / devicePixelRatio;
       const y = p.y / devicePixelRatio;
-      return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      const hit = (el: Element | null | undefined) => {
+        const r = el?.getBoundingClientRect();
+        return !!r && x >= r.left && x <= r.right && y >= r.top && y <= r.bottom;
+      };
+      return hit(ref.current) || hit(document.querySelector('[data-testid="shelf-flyout"]'));
     };
     const off = getCurrentWebview().onDragDropEvent(({ payload }) => {
       if (payload.type === "leave") return setDropping(false);
@@ -160,6 +166,7 @@ export function ShelfWidget({ span, preview }: WidgetProps) {
         .then((list) => {
           setItems(list);
           setNote(null);
+          playSound("drop");
         })
         .catch((e) => setNote({ text: errorMessage(e), error: true }));
     });
@@ -207,7 +214,7 @@ export function ShelfWidget({ span, preview }: WidgetProps) {
         </div>
         {dropping && <span className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ boxShadow: "inset 0 0 0 1.5px var(--lb-accent)" }} />}
       </WidgetCard>
-      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={340} testId="shelf-flyout">
+      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={340} testId="shelf-flyout" keepOnBlur>
         <div className="mb-1 flex items-center gap-2">
           <span className="flex-1 font-semibold">{t("widget.shelf.name")}</span>
           {items.length > 0 && (
@@ -233,7 +240,21 @@ export function ShelfWidget({ span, preview }: WidgetProps) {
             {items.map((item) => {
               const Icon = item.isDir ? Folder : File;
               return (
-                <div key={item.path} role="listitem" className="lb-row group flex items-center gap-2 rounded-lg px-2 py-1.5" title={item.path}>
+                <div
+                  key={item.path}
+                  role="listitem"
+                  className="lb-row group flex cursor-grab items-center gap-2 rounded-lg px-2 py-1.5"
+                  title={item.path}
+                  draggable
+                  // Drag a shelf file out to Explorer, a chat, a browser upload…: a real Windows file drag.
+                  onDragStart={(e) => {
+                    e.preventDefault();
+                    void ipc
+                      .dragIconPath()
+                      .then((icon) => startDrag({ item: [item.path], icon }))
+                      .catch((err) => setNote({ text: errorMessage(err), error: true }));
+                  }}
+                >
                   <Icon size={15} strokeWidth={2.2} className="shrink-0" style={{ color: item.isDir ? "var(--lb-amber)" : "var(--lb-accent)" }} />
                   <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium">{item.name}</span>
                   <button className="lb-icon-btn lb-focus h-6 w-6 shrink-0" style={{ borderRadius: 6 }} aria-label={t("shelf.open", { name: item.name })} title={t("shelf.open", { name: item.name })} onClick={() => run(ipc.shelfOpen(item.path))}>

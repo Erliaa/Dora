@@ -283,6 +283,10 @@ pub struct Settings {
     pub start_pins: Vec<StartPin>,
     /// App icons in the dock and Start: "filled" (Dora's symbols), "outline" (the same, outlined) or "original" (Windows').
     pub app_icon_style: String,
+    /// Settings › Suoni: Dora's short tones for important notifications (calendar, AI limits, shelf, updates).
+    pub sounds_enabled: bool,
+    /// Their volume, 0 .. 1.
+    pub sound_volume: f64,
     /// Dock corner radius in px (cards follow concentrically).
     pub dock_radius: f64,
     /// Liquid-glass refraction strength multiplier (0.5 .. 2, 1 = calibrated default).
@@ -353,6 +357,8 @@ impl Default for Settings {
             start_button_fit: "cover".into(),
             start_pins: Vec::new(),
             app_icon_style: "filled".into(),
+            sounds_enabled: true,
+            sound_volume: 0.6,
             dock_radius: 22.0,
             glass_refraction: 1.0,
             schema: SCHEMA,
@@ -457,6 +463,10 @@ impl Settings {
         }
         // Only a file this app stored itself (never a path) is shown as the Start button.
         settings.start_button_image_path.take_if(|name| !crate::storage::media::valid_name(name));
+        if !settings.sound_volume.is_finite() {
+            settings.sound_volume = 0.6;
+        }
+        settings.sound_volume = settings.sound_volume.clamp(0.0, 1.0);
         if !matches!(settings.app_icon_style.as_str(), "filled" | "outline" | "original") {
             settings.app_icon_style = "filled".into();
         }

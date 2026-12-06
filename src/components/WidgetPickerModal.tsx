@@ -136,7 +136,7 @@ export function WidgetPickerModal() {
 
   return (
     <div className="flex h-full w-full p-3">
-      <div className="lb-menu flex h-full w-full flex-col overflow-hidden rounded-[26px]" style={{ color: "var(--lb-text)" }}>
+      <div className="lb-solid flex h-full w-full flex-col overflow-hidden rounded-[26px]" style={{ color: "var(--lb-text)" }}>
         <div data-tauri-drag-region className="flex items-center gap-3 px-5 pb-3 pt-4">
           <div data-tauri-drag-region className="shrink-0 whitespace-nowrap text-[17px] font-semibold">
             {t("picker.title")}

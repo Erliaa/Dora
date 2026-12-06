@@ -171,6 +171,7 @@ pub fn run() {
     let app = tauri::Builder::default()
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_updater::Builder::new().build())
+        .plugin(tauri_plugin_drag::init())
         .manage(AppState { db, settings: RwLock::new(settings) })
         // Image-frame widget files (read-only, our own file names only).
         .register_asynchronous_uri_scheme_protocol("wgmedia", |_ctx, request, responder| {
@@ -252,6 +253,7 @@ pub fn run() {
             commands::check_for_update,
             commands::pending_update,
             commands::install_update,
+            commands::drag_icon_path,
             commands::keyboard_layouts,
             commands::set_keyboard_layout,
             commands::get_providers,

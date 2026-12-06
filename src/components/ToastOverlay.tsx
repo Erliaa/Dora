@@ -9,6 +9,7 @@ import { useI18n } from "../i18n";
 import { useHitRegion } from "../lib/hitRegions";
 import { ipc, on } from "../lib/ipc";
 import type { ToastSpec } from "../types/dora";
+import { playSound, type SoundKind } from "../lib/sounds";
 
 const MAX_VISIBLE = 3;
 const DEFAULT_DURATION = 8000;
@@ -22,6 +23,16 @@ const KIND: Record<NonNullable<ToastSpec["kind"]>, { icon: LucideIcon; color: st
   renewal: { icon: RefreshCcw, color: "var(--lb-amber)" },
   system: { icon: Info, color: "var(--lb-accent)" },
   prayer: { icon: MoonStar, color: "oklch(80% 0.12 85)" },
+};
+
+/** Kinds that sound on their own; « system » toasts only when they ask (`sound`). */
+const SOUND_OF: Record<NonNullable<ToastSpec["kind"]>, SoundKind | null> = {
+  calendar: "calendar",
+  ai: "ai",
+  revenue: null,
+  renewal: "notify",
+  system: null,
+  prayer: "notify",
 };
 
 interface LiveToast extends ToastSpec {
@@ -140,13 +151,16 @@ export function ToastOverlay() {
 
   useEffect(() => {
     let alive = true;
-    const add = (spec: ToastSpec) =>
-      setToasts((list) => {
+    const add = (spec: ToastSpec) => {
+      const sound = spec.sound === false ? null : (spec.sound ?? SOUND_OF[spec.kind ?? "system"]);
+      if (sound) playSound(sound);
+      return setToasts((list) => {
         // Replace an existing toast with the same id instead of stacking duplicates.
         const rest = list.filter((t) => t.id !== spec.id);
         const next = [...rest, { ...spec, key: `${spec.id}-${Date.now()}`, leaving: false }];
         return next.slice(-MAX_VISIBLE);
       });
+    };
     // This window is created by the first toast: take the ones pushed before the listener existed.
     const unlisten = on("toast:push", add);
     void unlisten
