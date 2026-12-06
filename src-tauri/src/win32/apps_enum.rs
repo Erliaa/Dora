@@ -371,7 +371,25 @@ fn pinned_dir() -> Option<PathBuf> {
 }
 
 pub(crate) fn resolve_shortcut(path: &Path) -> Option<String> {
-    shortcut_target_and_args(path).map(|(target, _)| target)
+    shortcut_target_and_args(path).map(|(target, args)| squirrel_app(&target, &args).unwrap_or(target))
+}
+
+/// Squirrel apps (Discord, Slack, Teams classic…) are started through `…\App\Update.exe --processStart "App.exe"`, while
+/// their windows belong to `…\App\app-1.2.3\App.exe`. The app itself is the one to match: `…\App\App.exe`, which
+/// `same_exe` equates with any `app-x.y` folder.
+fn squirrel_app(target: &str, args: &str) -> Option<String> {
+    let path = Path::new(target);
+    if !path.file_name()?.to_str()?.eq_ignore_ascii_case("update.exe") {
+        return None;
+    }
+    let mut words = args.split_whitespace();
+    while let Some(word) = words.next() {
+        if word.eq_ignore_ascii_case("--processStart") {
+            let exe = words.next()?.trim_matches('"');
+            return Some(path.parent()?.join(exe).to_string_lossy().into_owned());
+        }
+    }
+    None
 }
 
 /// Target and arguments of a `.lnk` (a browser shortcut may carry `--profile-directory="Profile 1"`).
@@ -661,7 +679,31 @@ fn same_exe(pin: &str, window: &str) -> bool {
             .collect()
     };
     let (a, b) = (parts(pin), parts(window));
-    a.len() >= 2 && a == b
+    if a.len() >= 2 && a == b {
+        return true;
+    }
+    // A pin saved before Squirrel shortcuts were resolved holds the launcher (`…\\Discord\\Update.exe`): any exe of
+    // that app folder is the app.
+    a.last().is_some_and(|f| f == "update.exe") && a.len() >= 3 && b.len() == a.len() && a[..a.len() - 1] == b[..b.len() - 1]
+}
+
+#[cfg(test)]
+mod same_exe_tests {
+    use super::*;
+
+    #[test]
+    fn squirrel_apps_match_across_versions_and_launcher() {
+        let win = r"C:\Users\e\AppData\Local\Discord\app-1.0.9187\Discord.exe";
+        assert!(same_exe(r"C:\Users\e\AppData\Local\Discord\Discord.exe", win));
+        assert!(same_exe(r"C:\Users\e\AppData\Local\Discord\app-1.0.9186\Discord.exe", win));
+        assert!(same_exe(r"C:\Users\e\AppData\Local\Discord\Update.exe", win));
+        assert!(!same_exe(r"C:\Users\e\AppData\Local\Slack\Update.exe", win));
+        assert!(!same_exe(r"C:\Program Files\Other\Discord.exe", win));
+        assert_eq!(
+            squirrel_app(r"C:\Users\e\AppData\Local\Discord\Update.exe", r#"--processStart "Discord.exe""#).as_deref(),
+            Some(r"C:\Users\e\AppData\Local\Discord\Discord.exe")
+        );
+    }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1387,7 +1429,7 @@ fn surface_existing(exe: &str) -> bool {
         return false;
     }
     // A web app's window is not its browser's: opening the browser must not just focus the PWA.
-    let Some(window) = enumerate_windows().into_iter().find(|w| w.app_id.is_none() && w.exe.eq_ignore_ascii_case(exe)) else {
+    let Some(window) = enumerate_windows().into_iter().find(|w| w.app_id.is_none() && same_exe(exe, &w.exe)) else {
         return false;
     };
     unsafe {

@@ -25,4 +25,4 @@ jobs:
       - name: Test (impostazioni e ricerca app)
         working-directory: src-tauri
         # control_panel_probe legge il Pannello di controllo del PC: sul server di GitHub non c'è.
-        run: cargo test --locked --lib -- storage::settings win32::app_search --skip control_panel_probe
+        run: cargo test --locked --lib -- storage::settings win32::app_search win32::apps_enum::same_exe_tests --skip control_panel_probe
