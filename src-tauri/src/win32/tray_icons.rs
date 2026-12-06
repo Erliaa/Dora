@@ -276,7 +276,7 @@ struct Entry {
     snapshot: Option<Vec<u8>>,
 }
 
-fn reg_value(key: HKEY, sub: &str, name: &str, flags: windows::Win32::System::Registry::REG_ROUTINE_FLAGS) -> Option<Vec<u8>> {
+pub(crate) fn reg_value(key: HKEY, sub: &str, name: &str, flags: windows::Win32::System::Registry::REG_ROUTINE_FLAGS) -> Option<Vec<u8>> {
     let wsub = wide(sub);
     let wname = wide(name);
     unsafe {

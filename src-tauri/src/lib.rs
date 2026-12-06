@@ -421,7 +421,19 @@ pub fn run() {
             win32::memory::start();
             win32::media_smtc::start(handle.clone());
             win32::audio::start(handle.clone());
-            if let Some(pins) = handle.state::<AppState>().db.kv_get("pinned_apps").and_then(|j| serde_json::from_str(&j).ok()) {
+            if let Some(mut pins) = handle.state::<AppState>().db.kv_get("pinned_apps").and_then(|j| serde_json::from_str::<Vec<win32::apps_enum::Pin>>(&j).ok()) {
+                // Once: add the Store apps pinned on the Windows taskbar, which earlier versions could not see.
+                let db = &handle.state::<AppState>().db;
+                if db.kv_get("pins_store_imported").is_none() {
+                    let extra = win32::apps_enum::store_pins(&pins);
+                    if !extra.is_empty() {
+                        pins.extend(extra);
+                        if let Ok(json) = serde_json::to_string(&pins) {
+                            let _ = db.kv_set("pinned_apps", &json);
+                        }
+                    }
+                    let _ = db.kv_set("pins_store_imported", "1");
+                }
                 win32::apps_enum::set_pins(pins);
             }
             let snapshot = handle

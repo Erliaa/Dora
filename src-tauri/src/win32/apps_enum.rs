@@ -101,11 +101,64 @@ pub fn pins() -> Vec<Pin> {
     if let Some(p) = PINS.lock().as_ref() {
         return p.clone();
     }
-    let seed: Vec<Pin> = pinned_shortcuts()
+    let mut seed: Vec<Pin> = pinned_shortcuts()
         .into_iter()
         .map(|s| Pin { target: s.path.clone(), name: s.name, icon_key: s.path, exe: s.target })
         .collect();
+    seed.extend(store_pins(&seed));
     PINS.lock().get_or_insert(seed).clone()
+}
+
+/// Microsoft Store apps pinned on the Windows taskbar (ChatGPT, WhatsApp, Spotify…). Windows keeps them as AUMIDs in
+/// the binary `Taskband\Favorites` value, not as .lnk files in the pinned folder, so the first import missed them:
+/// they showed in the dock only while open. Every UTF-16 run shaped like `Family_publisherId!App` that the Start menu
+/// knows is one of them. Pins already in `existing` are skipped.
+pub fn store_pins(existing: &[Pin]) -> Vec<Pin> {
+    use windows::Win32::System::Registry::{HKEY_CURRENT_USER, RRF_RT_REG_BINARY};
+    let Some(blob) = super::tray_icons::reg_value(HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Explorer\Taskband", "Favorites", RRF_RT_REG_BINARY) else {
+        return Vec::new();
+    };
+    let mut out: Vec<Pin> = Vec::new();
+    for aumid in aumids_in(&blob) {
+        let target = format!("{}{aumid}", super::app_search::APPS_FOLDER_PREFIX);
+        if existing.iter().chain(out.iter()).any(|p| p.target.eq_ignore_ascii_case(&target)) {
+            continue;
+        }
+        if let Some(name) = start_name(&aumid) {
+            out.push(Pin { target: target.clone(), name, icon_key: target, exe: None });
+        }
+    }
+    out
+}
+
+/// AUMID-shaped UTF-16LE strings in a binary blob, in order, without duplicates.
+fn aumids_in(blob: &[u8]) -> Vec<String> {
+    let units: Vec<u16> = blob.chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect();
+    let mut found: Vec<String> = Vec::new();
+    // Both byte alignments: a string may start on an odd offset.
+    for shift in [0usize, 1] {
+        let units: Vec<u16> = if shift == 0 { units.clone() } else { blob[1..].chunks_exact(2).map(|c| u16::from_le_bytes([c[0], c[1]])).collect() };
+        let mut run = String::new();
+        for u in units.into_iter().chain(std::iter::once(0)) {
+            match char::from_u32(u as u32) {
+                Some(c) if c.is_ascii_alphanumeric() || matches!(c, '.' | '_' | '!' | '-') => run.push(c),
+                _ => {
+                    if is_aumid(&run) && !found.iter().any(|f| f.eq_ignore_ascii_case(&run)) {
+                        found.push(run.clone());
+                    }
+                    run.clear();
+                }
+            }
+        }
+    }
+    found
+}
+
+fn is_aumid(s: &str) -> bool {
+    let Some((family, app)) = s.split_once('!') else { return false };
+    // `Name_publisherId`: the publisher id is 13 lower-case base32 characters.
+    let Some((name, publisher)) = family.rsplit_once('_') else { return false };
+    !name.is_empty() && !app.is_empty() && publisher.len() == 13 && publisher.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit())
 }
 
 /// Executable behind a launch target, for matching its windows.
@@ -690,6 +743,16 @@ fn same_exe(pin: &str, window: &str) -> bool {
 #[cfg(test)]
 mod same_exe_tests {
     use super::*;
+
+    #[test]
+    fn store_pins_are_read_from_the_taskband_blob() {
+        let mut blob = vec![0x4c, 0x00, 0x01];
+        for s in ["C:\\Users\\x\\Pinned\\Chrome.lnk", "OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT", "5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App", "notanaumid!x"] {
+            blob.extend(s.encode_utf16().flat_map(|u| u.to_le_bytes()));
+            blob.extend([0, 0, 7, 0]);
+        }
+        assert_eq!(aumids_in(&blob), vec!["OpenAI.ChatGPT-Desktop_2p2nqsd0c76g0!ChatGPT".to_string(), "5319275A.WhatsAppDesktop_cv1g1gvanyjgm!App".to_string()]);
+    }
 
     #[test]
     fn squirrel_apps_match_across_versions_and_launcher() {
