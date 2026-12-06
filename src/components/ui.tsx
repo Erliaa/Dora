@@ -284,8 +284,10 @@ export function Popover(props: {
   testId?: string;
   /** Stays open when the dock loses focus (the file shelf: files are picked in Explorer and dragged back). */
   keepOnBlur?: boolean;
+  /** "start": the card's edge lines up with the anchor's (the Start menu grows from its button, not centred on it). */
+  align?: "center" | "start";
 }) {
-  const { anchor, open, onClose, width, children, surface, testId, keepOnBlur } = props;
+  const { anchor, open, onClose, width, children, surface, testId, keepOnBlur, align = "center" } = props;
   const position = useHub((s) => s.position);
   const ref = useRef<HTMLDivElement | null>(null);
   const [style, setStyle] = useState<CSSProperties>({ visibility: "hidden" });
@@ -318,7 +320,9 @@ export function Popover(props: {
     let placed = "";
     const place = () => {
       const r = el.getBoundingClientRect();
-      const left = clamp(r.left + r.width / 2 - width / 2, 8, window.innerWidth - width - 8);
+      const rtl = document.documentElement.dir === "rtl";
+      const ideal = align === "start" ? (rtl ? r.right - width + 6 : r.left - 6) : r.left + r.width / 2 - width / 2;
+      const left = clamp(ideal, 8, window.innerWidth - width - 8);
       const side = position === "left" || position === "right" ? position : null;
       const next: CSSProperties = side
         ? { ...placeBeside(r, width, ref.current?.offsetHeight ?? 0, side), width }
@@ -367,7 +371,7 @@ export function Popover(props: {
       document.removeEventListener("keydown", onKey);
       window.removeEventListener("blur", onBlur);
     };
-  }, [open, onClose, anchor, keepOnBlur]);
+  }, [open, onClose, anchor, keepOnBlur, align]);
 
   const positioned = style.visibility !== "hidden";
   if (!mounted || (!open && !positioned)) return null;

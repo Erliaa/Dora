@@ -720,7 +720,7 @@ export function WindowsButton() {
         }}
       />
       {menu && <ContextMenu x={menu.x} y={menu.y} items={menuItems} preferUp={position === "bottom"} onClose={() => setMenu(null)} />}
-      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={MENU_WIDTH} surface={SURFACE} testId="system-menu-popover">
+      <Popover anchor={ref} open={open} onClose={() => setOpen(false)} width={MENU_WIDTH} surface={SURFACE} testId="system-menu-popover" align="start">
         {glass && <MenuGlass />}
         <div className="relative">
           <SystemMenuBody onClose={() => setOpen(false)} />
