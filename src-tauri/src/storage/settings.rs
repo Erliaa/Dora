@@ -177,6 +177,17 @@ pub const MAX_CUSTOM_CSS: usize = 32 * 1024;
 /// Current settings document revision.
 pub const SCHEMA: u32 = 8;
 
+/// One app pinned in the Start menu: its launch target (also its icon key) and the name shown.
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct StartPin {
+    pub name: String,
+    pub path: String,
+}
+
+/// Three rows of six, like the Start menu's grid.
+pub const MAX_START_PINS: usize = 18;
+
 #[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(default, rename_all = "camelCase")]
 pub struct Settings {
@@ -267,6 +278,9 @@ pub struct Settings {
     pub custom_css: String,
     /// How the picture fills the Start button: "cover" | "contain".
     pub start_button_fit: String,
+    /// The Start menu's own pins (« Fissate »), in order, at most `MAX_START_PINS`. Separate from the dock's pins;
+    /// while empty the menu shows the dock's pins instead.
+    pub start_pins: Vec<StartPin>,
     /// Dock corner radius in px (cards follow concentrically).
     pub dock_radius: f64,
     /// Liquid-glass refraction strength multiplier (0.5 .. 2, 1 = calibrated default).
@@ -335,6 +349,7 @@ impl Default for Settings {
             start_button_width: 1.0,
             custom_css: String::new(),
             start_button_fit: "cover".into(),
+            start_pins: Vec::new(),
             dock_radius: 22.0,
             glass_refraction: 1.0,
             schema: SCHEMA,
@@ -439,6 +454,8 @@ impl Settings {
         }
         // Only a file this app stored itself (never a path) is shown as the Start button.
         settings.start_button_image_path.take_if(|name| !crate::storage::media::valid_name(name));
+        settings.start_pins.retain(|p| !p.path.trim().is_empty());
+        settings.start_pins.truncate(MAX_START_PINS);
         if settings.start_button_fit != "contain" {
             settings.start_button_fit = "cover".into();
         }

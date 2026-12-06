@@ -558,6 +558,15 @@ unsafe extern "system" fn watch_proc(
     }
 }
 
+/// Every indexed app, alphabetical, one entry per name: the Start menu's « Tutte le app ».
+pub fn all() -> Vec<AppHit> {
+    let entries = index();
+    let mut list: Vec<&Entry> = entries.iter().collect();
+    list.sort_by(|a, b| a.name_f.cmp(&b.name_f));
+    list.dedup_by(|a, b| a.name_f == b.name_f);
+    list.into_iter().map(|e| e.hit.clone()).collect()
+}
+
 pub fn search(query: &str) -> Vec<AppHit> {
     rank(&index(), query, MAX_RESULTS)
 }

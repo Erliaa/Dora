@@ -169,6 +169,8 @@ export interface Settings {
   customCss: string;
   /** How the picture fills the Start button. */
   startButtonFit: "cover" | "contain";
+  /** The Start menu's own pins, in order (at most 18). Empty: the menu shows the dock's pins. */
+  startPins?: StartPin[];
   /** Dock corner radius in px; cards stay concentric (radius − padding). */
   dockRadius: number;
   /** Liquid-glass refraction multiplier, 0.5 .. 2 (1 = calibrated). */
@@ -535,6 +537,12 @@ export interface BrightnessDisplay {
 }
 
 /** Integrated launcher result (Start Menu / Desktop / packaged Store apps / App Paths). */
+export interface StartPin {
+  name: string;
+  /** Launch target, also the icon key. */
+  path: string;
+}
+
 export interface AppHit {
   name: string;
   /** .lnk / .url / .exe / `shell:AppsFolder\<AUMID>`, also the icon key. */

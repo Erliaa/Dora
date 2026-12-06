@@ -121,6 +121,10 @@ export const ipc = {
   unpinApp: (target: string) => invoke<void>("unpin_app", { target }),
   openTarget: (target: string) => invoke<void>("open_target", { target }),
   searchInstalledApps: (query: string) => invoke<AppHit[]>("search_installed_apps", { query }),
+  allInstalledApps: () => invoke<AppHit[]>("all_installed_apps"),
+  startRecentFiles: (limit: number) => invoke<RecentItem[]>("start_recent_files", { limit }),
+  scheduleShutdown: (seconds: number) => invoke<void>("schedule_shutdown", { seconds: Math.max(0, Math.round(seconds)) }),
+  cancelShutdown: () => invoke<void>("cancel_shutdown"),
 
   audioState: () => invoke<AudioState>("audio_state"),
   audioSetVolume: (volume: number) => invoke<AudioState>("audio_set_volume", { volume: Math.round(Math.min(100, Math.max(0, volume))) }),

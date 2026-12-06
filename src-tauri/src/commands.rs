@@ -457,6 +457,44 @@ pub async fn search_installed_apps(query: String) -> Result<Vec<AppHit>, String>
     blocking(move || Ok(app_search::search(&query))).await
 }
 
+/// Start menu « Tutte le app »: every installed app, alphabetical.
+#[tauri::command]
+pub async fn all_installed_apps() -> Result<Vec<AppHit>, String> {
+    blocking(|| Ok(app_search::all())).await
+}
+
+/// Start menu: recent files and folders, newest first (the Recent folder Windows keeps), at most `limit` (<= 200).
+#[tauri::command]
+pub async fn start_recent_files(limit: usize) -> Result<Vec<crate::win32::recent::RecentItem>, String> {
+    blocking(move || Ok(crate::win32::recent::list(limit.min(200)))).await
+}
+
+/// Start menu command « spegni tra 30 min »: Windows' own timed shutdown (`shutdown /s /t`), which it shows and
+/// lets cancel. `seconds` is capped at 24 h.
+#[tauri::command]
+pub async fn schedule_shutdown(seconds: u32) -> Result<(), String> {
+    blocking(move || run_shutdown(&["/s", "/t", &seconds.min(86_400).to_string()])).await
+}
+
+/// Cancels a timed shutdown (`shutdown /a`).
+#[tauri::command]
+pub async fn cancel_shutdown() -> Result<(), String> {
+    blocking(|| run_shutdown(&["/a"])).await
+}
+
+fn run_shutdown(args: &[&str]) -> Result<(), String> {
+    let mut cmd = std::process::Command::new("shutdown.exe");
+    cmd.args(args);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    let status = cmd.status().map_err(|e| e.to_string())?;
+    if status.success() { Ok(()) } else { Err(format!("shutdown.exe: {status}")) }
+}
+
 /// Launcher: a typed local path (« C:Projects », « %APPDATA% », « ~Documents ») and its completions.
 #[tauri::command]
 pub async fn complete_path(query: String) -> Result<Vec<PathHit>, String> {
