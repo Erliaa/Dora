@@ -37,7 +37,7 @@
   },
   "plugins": {
     "updater": {
-      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEE2RjUyMjkzQTVGQ0JCQjEKUldTeHUveWxreUwxcG9sVElUNmU3dUwvL2x0UjU2bS94Z2xKNlQxOXpYL051Y1pjZUw1blZpNXcK",
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IDBFOURFNUFCQkZDQjM3NTcKUldSWE44dS9xK1dkRGlNYllqNnB6czQ5clhDTGswSllKcWswR3J3amltVXF1VEJTRlhhMnU1bGUK",
       "endpoints": ["https://github.com/Erliaa/Dora/releases/latest/download/latest.json"],
       "windows": { "installMode": "passive" }
     }

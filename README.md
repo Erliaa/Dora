@@ -10,7 +10,7 @@ Dora nasce da [Lucent](https://github.com/Ayoub-Yone/Lucent) di Ayoub-Yone, rila
 
 - [x] Codice di Lucent importato come base
 - [x] Aggiornamenti puntati alle Release di questo repository
-- [ ] Nuova chiave di firma per gli aggiornamenti
+- [x] Nuova chiave di firma per gli aggiornamenti
 - [ ] Rinomina completa nel codice (eseguibile, cartella dati, testi) con migrazione dei dati da Lucent
 - [ ] Nuovo design system
 
