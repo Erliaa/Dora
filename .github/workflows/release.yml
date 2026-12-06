@@ -2,6 +2,13 @@ name: release
 on:
   push:
     tags: ["v*"]
+  # Da GitHub: Actions › release › Run workflow, con il numero di versione. Crea tag e Release da sola.
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Versione da pubblicare (es. 1.0.0)"
+        required: true
+        default: "1.0.0"
 permissions:
   contents: write
 jobs:
@@ -23,8 +30,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ""
         with:
-          tagName: ${{ github.ref_name }}
-          releaseName: Dora ${{ github.ref_name }}
+          tagName: ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
+          releaseName: Dora ${{ github.event_name == 'workflow_dispatch' && format('v{0}', inputs.version) || github.ref_name }}
           releaseDraft: false
           includeUpdaterJson: true
           # The updater must run the NSIS setup: its hook retires a pre-rename WinGloss / WinGlass install.
